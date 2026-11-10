@@ -5,7 +5,7 @@
 ==========================================================================
  Autor: Celso Otoniel Hernández - Carné 2400455
 
- Une las tres fases en orden:
+ Une las cinco fases en orden:
 
    código fuente (.txt)
         |
@@ -17,11 +17,19 @@
         |
         v
    FASE 3: Semántica (semantic/analizador.py) -> tabla de símbolos
+        |
+        v
+   FASE 4: TAC (intermediate/tac.py)  -> instrucciones de tres direcciones
+        |
+        v
+   FASE 5: Máquina virtual (vm/maquina_virtual.py) -> ejecuta y muestra salidas
 
- Uso:  python main.py pruebas/07_extension_personal.txt
-       python main.py --solo-lexer  archivo.txt   (solo Fase 1)
-       python main.py --solo-parser archivo.txt   (Fases 1 y 2)
- No ejecuta el programa: sin TAC ni máquina virtual.
+ Uso:  python main.py pruebas/40_final_extension.txt
+       python main.py --solo-lexer     archivo.txt   (Fase 1)
+       python main.py --solo-parser    archivo.txt   (Fases 1-2)
+       python main.py --solo-semantica archivo.txt   (Fases 1-3)
+       python main.py --solo-tac       archivo.txt   (Fases 1-4)
+       python main.py archivo.txt --limite-pasos 50
 ==========================================================================
 """
 import argparse
@@ -29,6 +37,8 @@ from pathlib import Path
 from lexer.lexer import Lexer          # FASE 1: mi analizador léxico
 from parser.parser import Parser       # FASE 2: mi analizador sintáctico
 from semantic.analizador import AnalizadorSemantico  # FASE 3: mi analizador semántico
+from intermediate.tac import GeneradorTAC          # FASE 4: código intermedio
+from vm.maquina_virtual import MaquinaVirtual     # FASE 5: máquina virtual
 from arbol_ast.imprimir_arbol import arbol_texto  # dibuja el AST en consola
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -87,13 +97,35 @@ def analizar_semantica(arbol):
     return semantico
 
 
+def generar_tac(arbol):
+    print('\n=== FASE 4 - CODIGO INTERMEDIO TAC (intermediate/tac.py) ===')
+    tac = GeneradorTAC().generar(arbol)
+    print(f"{'#':>3} | {'op':<10} | {'arg1':<12} | {'arg2':<8} | res")
+    print('-' * 52)
+    for i, (op, arg1, arg2, res) in enumerate(tac):
+        print(f'{i:03d} | {op:<10} | {str(arg1):<12} | {str(arg2):<8} | {str(res)}')
+    return tac
+
+
+def ejecutar_vm(tac, limite_pasos):
+    print('\n=== FASE 5 - MAQUINA VIRTUAL (vm/maquina_virtual.py) ===')
+    vm = MaquinaVirtual(tac)
+    salidas = vm.ejecutar(max_pasos=limite_pasos)
+    print('\nMemoria final:', {k: v for k, v in vm.memoria.items() if not k.startswith('@')})
+    print('Salidas:', salidas)
+    return vm
+
+
 def main():
-    argumentos = argparse.ArgumentParser(description='Lexer + Parser + Semantica')
+    argumentos = argparse.ArgumentParser(description='Compilador incremental completo')
     argumentos.add_argument('archivo', nargs='?', default='pruebas/01_basico_valido.txt')
-    argumentos.add_argument('--solo-lexer', action='store_true',
-                            help='Ejecutar unicamente el analizador lexico.')
-    argumentos.add_argument('--solo-parser', action='store_true',
-                            help='Ejecutar lexer + parser, sin semantica.')
+    fases = argumentos.add_mutually_exclusive_group()
+    fases.add_argument('--solo-lexer', action='store_true', help='Detener despues de la Fase 1.')
+    fases.add_argument('--solo-parser', action='store_true', help='Detener despues de la Fase 2.')
+    fases.add_argument('--solo-semantica', action='store_true', help='Detener despues de la Fase 3.')
+    fases.add_argument('--solo-tac', action='store_true', help='Detener despues de la Fase 4.')
+    argumentos.add_argument('--limite-pasos', type=int, default=10000,
+                            help='Maximo de instrucciones de la VM (por defecto 10000).')
     argumentos.add_argument('--repr', action='store_true',
                             help='Ademas del arbol, imprime el AST con repr()')
     opciones = argumentos.parse_args()
@@ -107,7 +139,7 @@ def main():
     except OSError as error:
         print(f'No se pudo abrir el archivo: {error}')
         return 1
-    print('=== MI COMPILADOR: LEXER + PARSER + SEMANTICA ===')
+    print('=== MI COMPILADOR - ENTREGA FINAL (5 FASES) ===')
     print('\nCODIGO FUENTE:')
     print(codigo)
     try:
@@ -120,13 +152,25 @@ def main():
             print('\nEjecucion detenida despues del parser.')
             return 0
         analizar_semantica(arbol)
-        print('\nLas tres fases finalizaron correctamente.')
+        if opciones.solo_semantica:
+            print('\nEjecucion detenida despues de la semantica.')
+            return 0
+        tac = generar_tac(arbol)
+        if opciones.solo_tac:
+            print('\nEjecucion detenida despues del TAC.')
+            return 0
+        ejecutar_vm(tac, opciones.limite_pasos)
+        print('\nCompilacion y ejecucion completadas.')
         return 0
     except NotImplementedError as error:
         print(f'\n[IMPLEMENTACION PENDIENTE] {error}')
         return 2
-    except (RuntimeError, SyntaxError, ValueError, NameError, TypeError) as error:
+    except (RuntimeError, SyntaxError, ValueError, NameError, TypeError,
+            ZeroDivisionError) as error:
         print(f'\n{error}')
+        return 1
+    except EOFError:
+        print("\n[Error VM] 'leer' no recibio ningun dato (entrada cerrada).")
         return 1
 
 

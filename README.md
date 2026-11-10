@@ -1,198 +1,216 @@
-# MiCompilador — Lexer + Parser + AST + Análisis semántico
+# MiCompilador — Compilador completo en Python
 
 **Curso:** Compiladores — Universidad San Pablo de Guatemala
 **Catedrático:** Ing. Carlos Isaac Arenas Guzmán
 **Estudiante:** Celso Otoniel Hernández — Carné No. 2400455
 
-Proyecto incremental de un compilador en Python. Cada entrega se construye sobre la anterior en este mismo repositorio:
+Compilador para un lenguaje en español, construido por entregas en este mismo repositorio. El programa fuente pasa por **cinco fases** hasta ejecutarse en una máquina virtual:
+
+```text
+código fuente (.txt)
+  → FASE 1  Lexer            lexer/lexer.py            → tokens
+  → FASE 2  Parser + AST     parser/parser.py          → árbol (arbol_ast/nodos.py)
+  → FASE 3  Semántica        semantic/analizador.py    → tabla de símbolos y tipos
+  → FASE 4  Código TAC       intermediate/tac.py       → instrucciones de tres direcciones
+  → FASE 5  Máquina virtual  vm/maquina_virtual.py     → ejecución y salidas
+```
 
 | Entrega | Contenido | Documentación |
 |---|---|---|
-| 1 — Lexer | Tokens base + tokens de expansión del catálogo personal | [`docs/ENTREGA1_LEXER.md`](docs/ENTREGA1_LEXER.md) |
-| 2 — Parser + AST | Parser descendente recursivo y extensión sintáctica | [`docs/ENTREGA2_PARSER.md`](docs/ENTREGA2_PARSER.md) |
-| **3 — Análisis semántico** | Tabla de símbolos, tipos y reglas de la extensión | Este archivo |
-
-Flujo completo: **código → tokens → AST → análisis semántico → tabla de símbolos**.
-No se ejecuta el programa: **sin TAC, máquina virtual ni frontend**.
+| 1 — Lexer | Tokens base + catálogo de expansión | [`docs/ENTREGA1_LEXER.md`](docs/ENTREGA1_LEXER.md) |
+| 2 — Parser + AST | Parser descendente recursivo | [`docs/ENTREGA2_PARSER.md`](docs/ENTREGA2_PARSER.md) |
+| 3 — Semántica | Tabla de símbolos y tipos | [`docs/ENTREGA3_SEMANTICA.md`](docs/ENTREGA3_SEMANTICA.md) |
+| **Final — TAC + VM** | Código intermedio y ejecución | Este archivo |
 
 ---
 
 ## Cómo ejecutar
 
-Python 3.10 o superior, sin dependencias externas. Desde la raíz del proyecto:
+Python 3.10 o superior, solo biblioteca estándar (no requiere `pip install`). Desde la raíz del proyecto:
 
 ```bash
-python main.py                                          # pruebas/01_basico_valido.txt
-python main.py pruebas/30_sem_extension_valido.txt      # mi extensión: válido + tabla de símbolos
-python main.py pruebas/08_error_variable_no_declarada.txt
-python main.py pruebas/11_error_tipo_incompatible.txt
-python main.py --solo-lexer  pruebas/13_valido_relacionales.txt
-python main.py --solo-parser pruebas/13_valido_relacionales.txt
+python main.py pruebas/40_final_extension.txt           # mi extensión completa, hasta la ejecución
+python main.py pruebas/16_salidas_y_expresiones.txt
+python main.py pruebas/18_ciclo_while.txt
+python main.py pruebas/42_final_leer.txt                # pide un dato por teclado
+python main.py pruebas/20_ciclo_infinito_limite.txt --limite-pasos 50
 
-python -m unittest pruebas.test_integracion pruebas.test_extension     # entregas 1 y 2
-python -m unittest pruebas.test_semantica -v                           # semántica (docente)
-python -m unittest pruebas.test_semantica_extension -v                 # semántica (mi extensión)
+python main.py pruebas/03_control.txt --solo-lexer       # se detiene tras la Fase 1
+python main.py pruebas/03_control.txt --solo-parser      # tras la Fase 2
+python main.py pruebas/03_control.txt --solo-semantica   # tras la Fase 3
+python main.py pruebas/03_control.txt --solo-tac         # tras la Fase 4
+
+python -m unittest discover -s pruebas -p "test_*.py" -v
 ```
 
 ## Estructura
 
 ```text
-├── main.py                    Fase 1 → Fase 2 → Fase 3 y tabla de símbolos
-├── lexer/lexer.py             Fase 1: mi lexer (Entrega 1 + catálogo de expansión)
-├── parser/parser.py           Fase 2: mi parser descendente recursivo
-├── arbol_ast/nodos.py         Nodos del AST (base + extensión)
-├── semantic/analizador.py     Fase 3: analizador semántico  ← ESTA ENTREGA
-├── pruebas/                   Programas de prueba y tests automáticos
-├── evidencias/entrega3/       Salidas de ejecución de esta entrega (.txt y .png)
-└── docs/                      Documentación de las entregas anteriores
+├── main.py                    Une las 5 fases (y las opciones --solo-*)
+├── lexer/                     Fase 1
+├── parser/                    Fase 2
+├── arbol_ast/                 Nodos del AST y dibujo del árbol
+├── semantic/analizador.py     Fase 3
+├── intermediate/tac.py        Fase 4  ← entrega final
+├── vm/maquina_virtual.py      Fase 5  ← entrega final
+├── pruebas/                   Programas .txt y tests automáticos
+├── evidencias/entrega_final/  Salidas de esta entrega (.txt y .png)
+└── docs/                      Documentación de entregas anteriores
 ```
 
-Se conservaron **mi lexer, parser y AST** de las entregas anteriores. Del proyecto base del docente se integraron `semantic/`, la Fase 3 de `main.py`, las pruebas `08` a `15` y `pruebas/test_semantica.py` (sin modificar). Mis pruebas de la Entrega 2 que tenían los números 08–11 se renumeraron a 20–23 para no chocar con las del docente.
-
-Único cambio en las fases anteriores: los nodos `OpBinaria`, `OpUnaria`, `Imprimir`, `Si` y `Mientras` ahora guardan su **número de línea** (con `compare=False`, así las pruebas anteriores no cambian), para que los errores semánticos digan dónde ocurren.
+Del proyecto base del docente se integraron `intermediate/`, `vm/`, las pruebas `16` a `20` y `pruebas/test_tac_vm.py` (sin modificar). Se conservan mi lexer, parser, AST y semántica. Mis pruebas que tenían los números 16 y 20–23 pasaron a 24–28 para no chocar con las del docente.
 
 ---
 
-## 1. Los métodos TODO
+## 1. Fase 4: código intermedio (TAC)
 
-| Método | Qué valida | Error |
+Cada instrucción es una tupla `(op, arg1, arg2, res)`. Los temporales son `@t1, @t2…` y las etiquetas `@L1, @L2…`: empiezan con `@` para no chocar con variables del programa (la prueba `test_temporal_no_colisiona_identificador_t1` lo comprueba).
+
+| TODO | Método | Qué genera |
 |---|---|---|
-| `visitar_Declaracion()` | Nombre no repetido → analiza la expresión → tipo compatible → **recién entonces** registra en la tabla (así `entero x = x + 1;` detecta que `x` no existe). | `NameError` / `TypeError` |
-| `visitar_Asignacion()` | La variable existe y el valor es compatible con su tipo. | `NameError` / `TypeError` |
-| `visitar_Identificador()` | La variable existe; devuelve su tipo desde la tabla. | `NameError` |
-| `visitar_OpBinaria()` | Resuelto por el docente; **ampliado** para mis tipos y operadores lógicos (ver sección 3). | `TypeError` |
-| `visitar_Si()` | Condición booleana; recorre el bloque verdadero **y el bloque `sino`**. | `TypeError` |
-| `visitar_Mientras()` | Condición booleana; recorre el bloque sin ejecutar el ciclo. | `TypeError` |
+| 1 | `generar_Asignacion()` | Calcula la expresión y emite `ASSIGN fuente → variable`. |
+| 2 | `generar_Imprimir()` | Calcula la expresión y emite `PRINT`. |
+| 3 | `generar_Si()` | Condición → `JMP_FALSE` al final → bloque → `LABEL`. Con `sino`, dos etiquetas (ver abajo). |
+| 4 | `generar_Mientras()` | `LABEL inicio` → condición → `JMP_FALSE fin` → bloque → `JMP inicio` → `LABEL fin`. La condición queda **dentro** del ciclo para recalcularse en cada vuelta. |
+| 5 | `evaluar_expr()` | Número → literal; variable → su nombre; operación → primero sus partes (recursión) y luego un temporal nuevo. Por eso en `5 + 3 * 2` el `*` sale antes que el `+`. |
 
-## 2. Reglas semánticas del lenguaje base
+**Ejemplo** (`pruebas/18_ciclo_while.txt`):
 
-- Una variable se declara una sola vez; no se puede usar ni asignar sin declararla.
-- `+ - * /` con dos enteros → `entero`.
-- `== != < > <= >=` con dos enteros → `booleano`. Por eso `1 < x < 5` es error: `(1 < x)` ya es booleano.
-- Declaraciones y asignaciones exigen el mismo tipo que la variable.
-- Las condiciones de `si` y `mientras` deben ser `booleano`.
-- Una sola tabla **global**, como pide la entrega.
+```text
+entero x = 0;                     000 | ASSIGN     | 0     |      | x
+mientras (x < 3) {                001 | LABEL      |       |      | @L1
+    imprimir(x);                  002 | <          | x     | 3    | @t1
+    x = x + 1;                    003 | JMP_FALSE  | @t1   |      | @L2
+}                                 004 | PRINT      | x     |      |
+imprimir(x);                      005 | +          | x     | 1    | @t2
+                                  006 | ASSIGN     | @t2   |      | x
+                                  007 | JMP        |       |      | @L1
+                                  008 | LABEL      |       |      | @L2
+                                  009 | PRINT      | x     |      |
+Salida de la VM: 0, 1, 2, 3
+```
+
+## 2. Fase 5: máquina virtual
+
+La VM del docente ya trae resueltos sus cuatro métodos (`instruccion_operacion`, `instruccion_imprimir`, `instruccion_salto`, `instruccion_salto_condicional`). Funciona como un procesador:
+
+- `self.tac`: la lista de instrucciones; `self.ip`: cuál toca ejecutar.
+- `self.memoria`: el valor de cada variable y temporal.
+- `self.etiquetas`: en qué posición está cada `LABEL`, para los saltos.
+- Ciclo: leer la instrucción en `ip` → ejecutarla → avanzar, o saltar con `JMP` / `JMP_FALSE`.
+
+Las comparaciones dan `1` (verdadero) o `0` (falso). Errores que solo aparecen **al ejecutar**: división entre cero y el **límite de pasos**, que detiene un `mientras` infinito.
 
 ---
 
-## 3. Extensión personal: qué cambia en la semántica
+## 3. Funcionalidades adicionales: mi extensión en TAC y VM
 
-La semántica recorre **nodos del AST**, no tokens. Para cada elemento de mi lenguaje:
+La decisión depende del **nodo AST**, no solo del token, como indica `GUIA_EXTENSIONES_FINAL.md`:
 
-| Token(s) | Nodo AST | Regla semántica | Prueba |
+| Extensión | Nodo AST | ¿Cambia el TAC? | ¿Cambia la VM? | Cómo funciona |
+|---|---|---|---|---|
+| `decimal` | `Decimal` | Sí: literal `'3.14'` | Sí | La VM reconoce decimales. `/` sigue siendo división **entera** entre dos enteros (`7 / 2 = 3`) y **normal** si hay un decimal (`7.0 / 2 = 3.5`). |
+| `cadena` | `Cadena` | Sí: literal `'"hola"'` | Sí | Literal entre comillas; `+` une dos cadenas. |
+| `booleano` | `Booleano` | Sí: `'1'` / `'0'` | No | Igual que las comparaciones del docente. |
+| `y`, `o` | `OpBinaria` | No (el genérico ya los emite) | Sí | Agregados a `OPERADORES`. Evaluación **directa**, sin cortocircuito: los dos lados ya se calcularon antes. |
+| `no`, `-` unario | `OpUnaria` | Sí: `NO`, `NEG` | Sí | Instrucciones de un solo operando. |
+| `sino`, `sino si` | `Si.bloque_f` | Sí | No | Usa `JMP`, `JMP_FALSE` y `LABEL` que ya existían (ver abajo). |
+| `entonces` | — | No | No | No genera nodo AST. |
+| `parar`, `continuar` | `Parar`, `Continuar` | Sí | No | Son `JMP` al fin o al inicio del ciclo más cercano (pila de ciclos en el generador). |
+| `leer` | `Leer` | Sí: `READ tipo → var` | Sí | La VM pide el dato por teclado y lo convierte al tipo de la variable. |
+| `funcion`, `retornar`, llamadas | `Funcion`, `Retornar`, `LlamadaFuncion` | Sí | Sí | `PARAM`, `CALL`, `GET_PARAM`, `RETURN` y una pila de llamadas (ver abajo). |
+| `//`, `/* */` | — | No | No | El lexer los descarta: nunca llegan al AST. |
+
+### `si … sino` en TAC
+
+```text
+si (r > 40 y no falso) {       010 | >          | r       | 40    | @t3
+    imprimir("grande");        011 | NO         | 0       |       | @t4
+} sino {                       012 | y          | @t3     | @t4   | @t5
+    imprimir("chico");         013 | JMP_FALSE  | @t5     |       | @L2     ← falso: ir al sino
+}                              014 | PRINT      | "grande"|       |
+                               015 | JMP        |         |       | @L3     ← verdadero: saltar el sino
+                               016 | LABEL      |         |       | @L2
+                               017 | PRINT      | "chico" |       |
+                               018 | LABEL      |         |       | @L3
+```
+
+### Funciones en TAC y VM
+
+```text
+funcion entero doble(entero n) {      000 | JMP        |       |      | @L1       el programa principal la salta
+    retornar n * 2;                   001 | LABEL      |       |      | @F_doble  aquí entra cada llamada
+}                                     002 | GET_PARAM  | 0     |      | n         argumento 0 → n
+entero r = doble(21);                 003 | *          | n     | 2    | @t1
+                                      004 | RETURN     | @t1   |      |
+                                      005 | RETURN     |       |      |           por si el cuerpo no retorna
+                                      006 | LABEL      |       |      | @L1
+                                      007 | PARAM      | 21    |      |
+                                      008 | CALL       | doble | 1    | @t2       1 = cantidad de argumentos
+                                      009 | ASSIGN     | @t2   |      | r
+```
+
+- `CALL` guarda en una **pila de llamadas** a dónde volver, dónde poner el resultado, los argumentos y las **variables locales** de esa llamada; luego salta a `@F_nombre`.
+- Los parámetros y temporales de una llamada son locales. Por eso funciona la **recursión** (`factorial(5) = 120`) y un parámetro `n` no cambia una variable global `n`. Una función sí puede actualizar una variable global que ya existe.
+- `RETURN` saca la llamada de la pila, guarda el valor en el destino del `CALL` y regresa.
+
+### Errores de ejecución de mi extensión
+
+| Caso | Mensaje de la VM | Prueba |
+|---|---|---|
+| `leer` recibe un dato de otro tipo | `'leer edad' esperaba un valor entero y recibio 'veinte'.` | `43_error_vm_leer_tipo` |
+| Recursión sin caso base | `Mas de 500 llamadas anidadas: revisa si la recursion tiene un caso base.` | `44_error_vm_recursion_infinita` |
+| Función que termina sin retornar | `La funcion 'signo' termino sin retornar un valor.` | `45_error_vm_funcion_sin_retorno` |
+| División entre cero con decimales | `Division entre cero.` | `46_error_vm_division_decimal_cero` |
+
+---
+
+## 4. Ejemplos de pruebas
+
+### Programas de la entrega final
+
+| Archivo | Tipo | Salida de la VM |
+|---|---|---|
+| `16_salidas_y_expresiones` | Válido (docente) | `11`, `5` |
+| `17_si_verdadero_falso` | Válido (docente) | `1` |
+| `18_ciclo_while` | Válido (docente) | `0`, `1`, `2`, `3` |
+| `19_division_cero` | Error (docente) | **Error sintáctico en mi lenguaje**: ver nota abajo |
+| `41_division_cero_z` | Error de ejecución | `[Error VM] Division entre cero.` |
+| `20_ciclo_infinito_limite` (`--limite-pasos 50`) | Error de ejecución | `Se superaron 50 pasos` |
+| `40_final_extension` | **Válido (mi extensión)** | `Hola Ana`, `1`, `3`, `4`, `Aprobado`, `1`, `87.75`, `120`, `3`, `3.5` |
+| `42_final_leer` (escribiendo `70`) | Válido (mi extensión) | `Aprobado`, `70.0` |
+| `43` a `46` | Errores de ejecución (mi extensión) | Ver la tabla anterior |
+
+Siguen disponibles los programas de las entregas anteriores: `01`–`15` (base), `24`–`28` (parser) y `30`–`37` (semántica de mi extensión).
+
+### Pruebas automáticas: 136 en total, 135 correctas
+
+| Archivo | De quién | Pruebas | Resultado |
 |---|---|---|---|
-| `decimal`, `cadena`, `booleano` (tipos) | `Declaracion` | Nuevos tipos en la tabla. Un `entero` **cabe** en un `decimal`; un `decimal` **no** cabe en un `entero`. | `31_sem_error_decimal_en_entero` |
-| `3.14`, `"hola"`, `verdadero/falso` | `Decimal`, `Cadena`, `Booleano` | Visitantes nuevos que devuelven `decimal`, `cadena`, `booleano`. | `30_sem_extension_valido` |
-| `+ - * /` con decimales | `OpBinaria` | Si un operando es `decimal`, el resultado es `decimal`. | `test_entero_mas_decimal_es_decimal` |
-| `+` con texto | `OpBinaria` | `cadena + cadena` → `cadena`. Otra combinación con texto es error. | `test_cadena_mas_numero_invalido` |
-| `==`, `!=` | `OpBinaria` | También comparan dos `cadena` o dos `booleano`. | `test_igualdad_de_cadenas` |
-| `y`, `o` | `OpBinaria` | Dos `booleano` → `booleano`. | `32_sem_error_logico_con_entero` |
-| `no`, `-` unario | `OpUnaria` | `no` exige `booleano`; `-` exige número. | `37_sem_error_no_con_numero` |
-| `sino`, `sino si` | `Si.bloque_f` | La rama falsa también se revisa (y su condición si es `sino si`). | `test_sino_se_revisa` |
-| `entonces` | — (no cambia el AST) | **No requiere regla**: el parser lo acepta y no genera nodo. | — |
-| `leer` | `Leer` | La variable debe existir. No se lee del teclado. | `36_sem_error_leer_no_declarada` |
-| `parar`, `continuar` | `Parar`, `Continuar` | Solo dentro de un `mientras`. | `33_sem_error_parar_fuera_de_ciclo` |
-| `funcion` | `Funcion` | Nombre no repetido, parámetros no repetidos. Se registra antes del cuerpo (permite recursión). Los parámetros solo existen dentro del cuerpo. | `test_funcion_duplicada` |
-| `retornar` | `Retornar` | Solo dentro de una función; el valor debe coincidir con el tipo de retorno. | `35_sem_error_retorno_incorrecto` |
-| llamada `f(...)` | `LlamadaFuncion` | La función existe; cantidad y tipos de argumentos correctos; devuelve su tipo de retorno. | `34_sem_error_argumentos_funcion` |
-| `//`, `/* */` | — (el lexer los descarta) | **No requiere regla**: nunca llegan al AST. | `test_comentarios_no_llegan_a_la_semantica` |
+| `test_integracion.py` | Docente | 14 | OK |
+| `test_extension.py` | Mía (parser) | 20 | OK |
+| `test_semantica.py` | Docente | 18 | 17 OK · 1 explicada abajo |
+| `test_semantica_extension.py` | Mía (semántica) | 32 | OK |
+| `test_tac_vm.py` | Docente | 22 | OK |
+| `test_tac_vm_extension.py` | Mía (TAC y VM) | 30 | OK |
 
-Errores nuevos de contexto (`parar` fuera de un ciclo, `retornar` fuera de una función) se reportan como `ValueError`, que `main.py` ya maneja.
+> **Nota sobre `pruebas/10`, `pruebas/19` y `test_variable_inexistente_en_expresion`.** Usan una variable llamada `y`. En mi lenguaje `y` es una **palabra reservada**: el operador lógico `OP_LOGICO_Y` de mi catálogo de tokens. Por eso mi compilador marca un **error sintáctico** en esos programas antes de llegar a la semántica o a la ejecución. No modifiqué las pruebas del docente. Las mismas reglas se comprueban con la variable `z` en `24_error_identificador_inexistente_z`, `41_division_cero_z`, `test_variable_inexistente_con_otro_nombre` y `test_division_cero_con_z`.
 
----
+## 5. Evidencias
 
-## 4. Tabla de símbolos
+En [`evidencias/entrega_final/`](evidencias/entrega_final/) está cada caso en `.txt` (salida completa de las 5 fases) y `.png` (código fuente, TAC y salida de la VM):
 
-`self.tabla_simbolos = {nombre: tipo}` (la que piden las pruebas del docente) y, por mi extensión, `self.tabla_funciones = {nombre: (tipo_retorno, [tipos de parámetros])}`. `main.py` imprime ambas como diccionario y como tabla.
+1. `01` a `03`: programas válidos del docente con su TAC y salida.
+2. `04` y `05`: errores de ejecución base (división entre cero y límite de pasos).
+3. `06_extension_completa`: **mi extensión hasta la ejecución**.
+4. `07_extension_leer`: `leer` con un dato escrito por teclado.
+5. `08` a `10`: errores de ejecución de mi extensión.
+6. `11_pruebas_unitarias`: resumen de las 136 pruebas.
 
-**Programa base** (`pruebas/01_basico_valido.txt`):
+**Captura en VS Code (Windows)**: `python main.py pruebas/40_final_extension.txt`
 
-```text
-Tabla de simbolos: {'edad': 'entero'}
+![Mi extensión ejecutada en la VM](evidencias/entrega_final/capturas_vscode/01_extension_ejecutada.png)
 
-  +--------+-----------+--------+
-  | Nombre | Categoria | Tipo   |
-  +--------+-----------+--------+
-  | edad   | variable  | entero |
-  +--------+-----------+--------+
-```
+**Mi extensión ejecutándose** (`pruebas/42_final_leer.txt`):
 
-**Mi extensión** (`pruebas/30_sem_extension_valido.txt`):
-
-```text
-  +----------+-----------+----------------------------+
-  | Nombre   | Categoria | Tipo                       |
-  +----------+-----------+----------------------------+
-  | intentos | variable  | entero                     |
-  | nota     | variable  | decimal                    |
-  | nombre   | variable  | cadena                     |
-  | saludo   | variable  | cadena                     |
-  | aprobado | variable  | booleano                   |
-  | final    | variable  | decimal                    |
-  | puntos   | variable  | entero                     |
-  | promedio | funcion   | decimal (decimal, decimal) |
-  | doble    | funcion   | entero (entero)            |
-  +----------+-----------+----------------------------+
-```
-
-Los parámetros `a`, `b` y `n` no aparecen porque solo existen dentro de su función.
-
----
-
-## 5. Resultados de las pruebas
-
-### Programas de prueba
-
-| Archivo | Esperado | Resultado |
-|---|---|---|
-| `01_basico_valido` | Válido | Correcto · tabla `{'edad': 'entero'}` |
-| `13_valido_relacionales` | Válido | Correcto · tabla `{'x': 'entero'}` |
-| `06` / `08_error_variable_no_declarada` | Error semántico | `se asigna a 'x', que no ha sido declarada` |
-| `09_error_variable_duplicada` | Error semántico | `Linea 2: la variable 'x' ya fue declarada` |
-| `10_error_identificador_inexistente` | Error semántico (docente) | **Error sintáctico en mi lenguaje**: ver nota abajo |
-| `16_error_identificador_inexistente_z` | Error semántico | `la variable 'z' no ha sido declarada` |
-| `11_error_tipo_incompatible` | Error semántico | `no se puede inicializar 'x' (entero) con un valor de tipo 'booleano'` |
-| `12_error_condicion_no_booleana` | Error semántico | `la condicion de 'si' debe ser booleana, se recibio 'entero'` |
-| `14_error_asignacion_tipo` | Error semántico | `no se puede asignar un valor 'booleano' a 'x' (entero)` |
-| `15_error_uso_antes_declarar` | Error semántico | `la variable 'x' no ha sido declarada` |
-| `30_sem_extension_valido` | Válido (extensión) | Correcto · tabla con 7 variables y 2 funciones |
-| `31` a `37` | Errores de la extensión | Cada uno con su mensaje y línea (ver `evidencias/entrega3/`) |
-
-### Pruebas automáticas: 84 en total, 83 correctas
-
-| Archivo | Pruebas | Resultado |
-|---|---|---|
-| `test_integracion.py` (docente, Entrega 2) | 14 | OK |
-| `test_extension.py` (mía, Entrega 2) | 20 | OK |
-| `test_semantica.py` (docente) | 18 | 17 OK · 1 explicada abajo |
-| `test_semantica_extension.py` (mía) | 32 | OK |
-
-> **Nota sobre `test_variable_inexistente_en_expresion` y `pruebas/10`.** Esa prueba usa `entero x = y + 5;`. En mi lenguaje, `y` es una **palabra reservada**: el operador lógico `OP_LOGICO_Y` de mi catálogo de tokens. Por eso mi compilador la detecta como **error sintáctico** (Fase 2) y nunca llega a la semántica, en lugar del `NameError` que espera la prueba del lenguaje base. No modifiqué la prueba del docente. La misma regla semántica sí se comprueba con otro nombre de variable en `pruebas/16_error_identificador_inexistente_z.txt` y en `test_variable_inexistente_con_otro_nombre`; además, `test_y_es_reservada_en_mi_lenguaje` documenta este comportamiento.
-
-## 6. Evidencias
-
-### Capturas en VS Code (Windows)
-
-Tomadas en mi computadora, en [`evidencias/entrega3/capturas_vscode/`](evidencias/entrega3/capturas_vscode/):
-
-**Tabla de símbolos de mi extensión** (`python main.py pruebas/30_sem_extension_valido.txt`):
-
-![Tabla de símbolos de la extensión](evidencias/entrega3/capturas_vscode/01_tabla_simbolos_extension.png)
-
-**Error semántico de mi extensión: `parar` fuera de un ciclo** (las tres fases, `pruebas/33_sem_error_parar_fuera_de_ciclo.txt`):
-
-![Error parar fuera de ciclo](evidencias/entrega3/capturas_vscode/02_error_parar_fuera_de_ciclo.png)
-
-**Pruebas automáticas: 84 ejecutadas**. El único error es la prueba con la variable `y`, explicada en la sección 5:
-
-![Resultado de las 84 pruebas](evidencias/entrega3/capturas_vscode/03_pruebas_84.png)
-
-### Salidas completas de cada caso
-
-En [`evidencias/entrega3/`](evidencias/entrega3/) está la salida de cada caso en `.txt` (completa) y `.png`:
-
-1. `01_valido_tabla_simbolos` y `02_valido_relacionales`: programas válidos y su tabla.
-2. `03` a `06`: errores semánticos del lenguaje base.
-3. `07_extension_valida_tabla`: programa válido con mi extensión y su tabla de símbolos.
-4. `08` a `11`: errores semánticos de mi extensión.
-5. `12_pruebas_unitarias`: resumen de las 84 pruebas.
+![leer en la VM](evidencias/entrega_final/07_extension_leer.png)
