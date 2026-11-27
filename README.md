@@ -3,8 +3,8 @@
 Proyecto del curso de Compiladores de la Universidad San Pablo de Guatemala
 
 **Catedrático:** Ing Carlos Isaac Arenas Guzmán  
-**Estudiante:** Celso Otoniel Hernández  
-**Carné:** 2400455
+**Estudiante:** Erick Ottoniel Flores Garcia 
+**Carné:** 2400010
 
 El compilador procesa programas escritos en español y los ejecuta en una máquina virtual
 
