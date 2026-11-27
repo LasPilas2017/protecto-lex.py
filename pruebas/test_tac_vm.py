@@ -13,12 +13,14 @@ from vm.maquina_virtual import MaquinaVirtual
 
 
 def compilar(codigo):
+    """Traduce un programa válido hasta obtener sus instrucciones TAC."""
     arbol = Parser(Lexer(codigo).analizar()).parsear()
     AnalizadorSemantico().analizar(arbol)
     return GeneradorTAC().generar(arbol)
 
 
 def correr(codigo, max_pasos=10000):
+    """Ejecuta un programa de prueba y devuelve TAC, máquina y resultados."""
     tac = compilar(codigo)
     vm = MaquinaVirtual(tac)
     with redirect_stdout(StringIO()):
@@ -27,6 +29,7 @@ def correr(codigo, max_pasos=10000):
 
 
 class TestEstructuraEntregada(unittest.TestCase):
+    """Revisa las piezas básicas que conectan el generador con la máquina."""
     def test_generador_sin_instrucciones(self):
         self.assertEqual(GeneradorTAC().instrucciones, [])
 
@@ -45,6 +48,7 @@ class TestEstructuraEntregada(unittest.TestCase):
 
 
 class TestTAC(unittest.TestCase):
+    """Comprueba las instrucciones generadas para expresiones y control."""
     def test_declaracion_simple(self):
         self.assertEqual(compilar('entero x = 7;'), [('ASSIGN', '7', None, 'x')])
 
@@ -72,6 +76,7 @@ class TestTAC(unittest.TestCase):
 
 
 class TestVM(unittest.TestCase):
+    """Verifica los resultados y errores producidos durante la ejecución."""
     def test_ejecutar_declaracion(self):
         _tac, vm, _salidas = correr('entero x = 10;')
         self.assertEqual(vm.memoria['x'], 10)
@@ -116,6 +121,7 @@ class TestVM(unittest.TestCase):
 
 
 class TestRegresion(unittest.TestCase):
+    """Asegura que las fases anteriores detengan programas inválidos."""
     def test_error_semantico_bloquea_tac(self):
         with self.assertRaises(NameError):
             compilar('imprimir(x);')

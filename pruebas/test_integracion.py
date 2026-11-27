@@ -10,10 +10,12 @@ from arbol_ast.nodos import (
 
 
 def analizar(codigo):
+    """Pasa el texto por lexer y parser para obtener su árbol sintáctico."""
     return Parser(Lexer(codigo).analizar()).parsear()
 
 
 class TestLexer(unittest.TestCase):
+    """Casos básicos para reconocer tokens y detectar caracteres inválidos."""
     def test_tokens_basicos(self):
         tipos = [t.tipo for t in Lexer('entero x = 10;').analizar()]
         self.assertEqual(tipos, ['PR_ENTERO', 'ID', 'ASIGNACION', 'NUMERO', 'DELIM', 'EOF'])
@@ -24,6 +26,7 @@ class TestLexer(unittest.TestCase):
 
 
 class TestParserBasico(unittest.TestCase):
+    """Comprueba que declaraciones y sentencias formen los nodos esperados."""
     def test_declaracion(self):
         ast = analizar('entero edad = 20;')
         self.assertIsInstance(ast, Programa)
@@ -44,6 +47,7 @@ class TestParserBasico(unittest.TestCase):
 
 
 class TestExpresiones(unittest.TestCase):
+    """Comprueba la prioridad y el orden con que se agrupan las operaciones."""
     def test_precedencia(self):
         expr = analizar('entero resultado = 5 + 3 * 2;').sentencias[0].expr
         self.assertEqual(expr, OpBinaria(Numero(5), '+', OpBinaria(Numero(3), '*', Numero(2))))
@@ -58,6 +62,7 @@ class TestExpresiones(unittest.TestCase):
 
 
 class TestControl(unittest.TestCase):
+    """Revisa las sentencias de salida y las estructuras de control."""
     def test_imprimir(self):
         self.assertEqual(analizar('imprimir(10);').sentencias[0], Imprimir(Numero(10)))
 
@@ -73,6 +78,7 @@ class TestControl(unittest.TestCase):
 
 
 class TestErrores(unittest.TestCase):
+    """Asegura que una estructura incompleta se reporte como error sintáctico."""
     def test_falta_punto_y_coma(self):
         with self.assertRaises(SyntaxError):
             analizar('entero x = 10')

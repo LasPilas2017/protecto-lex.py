@@ -28,6 +28,22 @@ código fuente (.txt)
 
 Python 3.10 o superior, solo biblioteca estándar (no requiere `pip install`). Desde la raíz del proyecto:
 
+### Usarlo en otra computadora
+
+Descarga o clona el repositorio desde GitHub y abre una terminal en la carpeta principal, donde esta `main.py`. El proyecto no usa rutas guardadas de esta computadora ni necesita instalar paquetes externos.
+
+Comprueba que Python sea la version 3.10 o posterior y ejecuta:
+
+```bash
+python --version
+python -m unittest discover -s pruebas -p "test_*.py" -v
+python main.py pruebas/40_final_extension.txt
+```
+
+En Windows tambien puedes usar `py -3` en lugar de `python`. En macOS o Linux, si `python` no esta disponible, usa `python3`. Ejecuta los comandos desde la carpeta principal del repositorio para que las rutas de los ejemplos coincidan.
+
+La ejecucion del ejemplo final debe terminar con `Compilacion y ejecucion completadas` y mostrar las salidas `Hola Ana`, `1`, `3`, `4`, `Aprobado`, `1`, `87.75`, `120`, `3` y `3.5`. La suite actual tiene una prueba heredada que falla porque usa `y` como nombre de variable, aunque en esta version es el operador logico. El caso y el motivo estan descritos mas abajo.
+
 ```bash
 python main.py pruebas/40_final_extension.txt           # mi extensión completa, hasta la ejecución
 python main.py pruebas/16_salidas_y_expresiones.txt

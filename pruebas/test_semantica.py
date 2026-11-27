@@ -9,12 +9,14 @@ from semantic.analizador import AnalizadorSemantico
 from arbol_ast.nodos import Numero
 
 def analizar(codigo):
+    """Construye el árbol y lo pasa por las comprobaciones de tipos y nombres."""
     arbol = Parser(Lexer(codigo).analizar()).parsear()
     sem = AnalizadorSemantico()
     sem.analizar(arbol)
     return sem
 
 class TestEstructuraEntregada(unittest.TestCase):
+    """Comprueba el estado inicial del analizador y los tipos literales."""
     def test_tabla_inicial_vacia(self):
         self.assertEqual(AnalizadorSemantico().tabla_simbolos, {})
 
@@ -22,6 +24,7 @@ class TestEstructuraEntregada(unittest.TestCase):
         self.assertEqual(AnalizadorSemantico().analizar(Numero(12)), 'entero')
 
 class TestDeclaraciones(unittest.TestCase):
+    """Revisa inicializaciones válidas y nombres declarados más de una vez."""
     def test_declaracion_valida(self):
         self.assertEqual(analizar('entero edad = 20;').tabla_simbolos, {'edad': 'entero'})
 
@@ -34,6 +37,7 @@ class TestDeclaraciones(unittest.TestCase):
             analizar('entero x = x + 1;')
 
 class TestAsignaciones(unittest.TestCase):
+    """Comprueba que las asignaciones usen variables existentes."""
     def test_asignacion_valida(self):
         self.assertEqual(analizar('entero x = 5; x = x + 1;').tabla_simbolos, {'x': 'entero'})
 
@@ -46,6 +50,7 @@ class TestAsignaciones(unittest.TestCase):
             analizar('entero x = y + 5;')
 
 class TestTipos(unittest.TestCase):
+    """Revisa qué operaciones y conversiones acepta el analizador."""
     def test_operacion_aritmetica_es_entero(self):
         analizar('entero resultado = 5 + 3 * 2;')
 
@@ -73,6 +78,7 @@ class TestTipos(unittest.TestCase):
             analizar('entero x = 3; si (1 < x < 5) { imprimir(x); }')
 
 class TestControl(unittest.TestCase):
+    """Comprueba condiciones y referencias dentro de sentencias de control."""
     def test_mientras_valido(self):
         sem = analizar('entero x = 0; mientras (x < 3) { x = x + 1; }')
         self.assertEqual(sem.tabla_simbolos, {'x': 'entero'})

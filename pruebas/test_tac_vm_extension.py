@@ -15,6 +15,7 @@ from vm.maquina_virtual import MaquinaVirtual
 
 
 def compilar(codigo):
+    """Prepara un programa válido y lo convierte a instrucciones TAC."""
     arbol = Parser(Lexer(codigo).analizar()).parsear()
     AnalizadorSemantico().analizar(arbol)
     return GeneradorTAC().generar(arbol)
@@ -31,10 +32,12 @@ def correr(codigo, entradas=(), max_pasos=10000):
 
 
 def ops(tac):
+    """Extrae los nombres de operación para facilitar las comprobaciones."""
     return [i[0] for i in tac]
 
 
 class TestTACExtension(unittest.TestCase):
+    """Comprueba cómo las funciones añadidas se representan en el TAC."""
     def test_literales_en_tac(self):
         tac = compilar('decimal d = 3.14; cadena c = "hola"; booleano b = verdadero;')
         self.assertEqual(tac, [('ASSIGN', '3.14', None, 'd'),
@@ -71,6 +74,7 @@ class TestTACExtension(unittest.TestCase):
 
 
 class TestVMExtension(unittest.TestCase):
+    """Revisa los resultados al ejecutar las funciones nuevas del lenguaje."""
     def test_decimales(self):
         _t, vm, salidas = correr('decimal d = 7.5 / 2; decimal e = 1 + 2.5; imprimir(d); imprimir(e);')
         self.assertEqual(salidas, [3.75, 3.5])
@@ -151,6 +155,7 @@ class TestVMExtension(unittest.TestCase):
 
 
 class TestErroresEjecucionExtension(unittest.TestCase):
+    """Comprueba errores que solo aparecen cuando el programa está corriendo."""
     def test_division_cero_con_z(self):
         # Equivalente a pruebas/19 del docente, con 'z' porque 'y' es reservada.
         with self.assertRaises(ZeroDivisionError):

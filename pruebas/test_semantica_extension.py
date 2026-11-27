@@ -11,6 +11,7 @@ from semantic.analizador import AnalizadorSemantico
 
 
 def analizar(codigo):
+    """Analiza el texto y devuelve el resultado de sus comprobaciones semánticas."""
     arbol = Parser(Lexer(codigo).analizar()).parsear()
     sem = AnalizadorSemantico()
     sem.analizar(arbol)
@@ -18,6 +19,7 @@ def analizar(codigo):
 
 
 class TestEquivalenteDocente(unittest.TestCase):
+    """Conserva algunos casos base al incorporar las palabras nuevas."""
     def test_variable_inexistente_con_otro_nombre(self):
         # Misma idea que test_variable_inexistente_en_expresion del docente,
         # con 'z' porque en mi lenguaje 'y' es palabra reservada.
@@ -31,6 +33,7 @@ class TestEquivalenteDocente(unittest.TestCase):
 
 
 class TestTiposNuevos(unittest.TestCase):
+    """Comprueba los tipos añadidos y las combinaciones permitidas."""
     def test_tabla_con_todos_los_tipos(self):
         sem = analizar('decimal d = 3.14; cadena c = "hola"; booleano b = falso; entero e = 1;')
         self.assertEqual(sem.tabla_simbolos,
@@ -67,6 +70,7 @@ class TestTiposNuevos(unittest.TestCase):
 
 
 class TestLogicos(unittest.TestCase):
+    """Revisa operadores lógicos y unarios con operandos de tipo adecuado."""
     def test_y_o_no_validos(self):
         analizar('entero x = 5; si (x > 1 y no (x == 3) o falso) { imprimir(x); }')
 
@@ -85,6 +89,7 @@ class TestLogicos(unittest.TestCase):
 
 
 class TestSinoYCiclos(unittest.TestCase):
+    """Valida las ramas alternativas y el uso de parar o continuar."""
     def test_sino_se_revisa(self):
         # El error está en la rama 'sino': también debe detectarse.
         with self.assertRaises(NameError):
@@ -112,6 +117,7 @@ class TestSinoYCiclos(unittest.TestCase):
 
 
 class TestFunciones(unittest.TestCase):
+    """Comprueba firmas, argumentos y valores de retorno de las funciones."""
     def test_funcion_valida_y_tabla(self):
         sem = analizar('funcion entero suma(entero a, entero b) { retornar a + b; }'
                        'entero r = suma(1, 2);')
@@ -160,6 +166,7 @@ class TestFunciones(unittest.TestCase):
 
 
 class TestComentariosNoAfectan(unittest.TestCase):
+    """Verifica que los comentarios no alteren el análisis del programa."""
     def test_comentarios_no_llegan_a_la_semantica(self):
         sem = analizar('// comentario\nentero x = 1; /* otro */')
         self.assertEqual(sem.tabla_simbolos, {'x': 'entero'})

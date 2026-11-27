@@ -16,6 +16,7 @@ from typing import List, Optional
 
 
 class NodoAST:
+    """Clase común para identificar los elementos que forman el árbol."""
     pass
 
 
@@ -25,22 +26,26 @@ class NodoAST:
 
 @dataclass
 class Programa(NodoAST):
+    """Agrupa las sentencias que aparecen en el archivo fuente."""
     sentencias: List[NodoAST]
 
 
 @dataclass
 class Numero(NodoAST):
+    """Representa un número entero escrito directamente en el código."""
     valor: int
 
 
 @dataclass
 class Identificador(NodoAST):
+    """Guarda el nombre de una variable y la línea donde se usó."""
     nombre: str
     linea: int
 
 
 @dataclass
 class Declaracion(NodoAST):
+    """Describe una variable nueva, su tipo y el valor inicial."""
     tipo: str
     id: str
     expr: NodoAST
@@ -49,6 +54,7 @@ class Declaracion(NodoAST):
 
 @dataclass
 class Asignacion(NodoAST):
+    """Representa un cambio del valor de una variable existente."""
     id: str
     expr: NodoAST
     linea: int
@@ -56,6 +62,7 @@ class Asignacion(NodoAST):
 
 @dataclass
 class OpBinaria(NodoAST):
+    """Une dos expresiones mediante un operador como +, < o y."""
     izq: NodoAST
     op: str
     der: NodoAST
@@ -66,6 +73,7 @@ class OpBinaria(NodoAST):
 
 @dataclass
 class Imprimir(NodoAST):
+    """Indica que el resultado de una expresión debe mostrarse."""
     expr: NodoAST
     # Línea del código fuente, para los mensajes de error semántico (Entrega 3).
     # compare=False: no cuenta al comparar nodos, así las pruebas no cambian.
@@ -74,6 +82,7 @@ class Imprimir(NodoAST):
 
 @dataclass
 class Si(NodoAST):
+    """Contiene la condición y las sentencias de las ramas si/sino."""
     condicion: NodoAST
     bloque_v: List[NodoAST]
     # Extensión PR_SINO: rama falsa. Puede ser una lista de sentencias
@@ -86,6 +95,7 @@ class Si(NodoAST):
 
 @dataclass
 class Mientras(NodoAST):
+    """Agrupa la condición y el bloque que se repite mientras sea cierta."""
     condicion: NodoAST
     bloque: List[NodoAST]
     # Línea del código fuente, para los mensajes de error semántico (Entrega 3).

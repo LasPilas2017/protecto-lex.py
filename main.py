@@ -46,6 +46,7 @@ MOSTRAR_REPR = False
 
 
 def analizar_lexico(codigo):
+    """Muestra los tokens que se encontraron y los devuelve para la fase siguiente."""
     print('\n=== FASE 1 - ANALISIS LEXICO (lexer/lexer.py) ===')
     tokens = Lexer(codigo).analizar()
     for token in tokens:
@@ -54,6 +55,7 @@ def analizar_lexico(codigo):
 
 
 def analizar_sintactico(tokens):
+    """Construye el árbol del programa y lo presenta de forma legible."""
     print('\n=== FASE 2 - ANALISIS SINTACTICO (parser/parser.py) ===')
     arbol = Parser(tokens).parsear()
     print('Analisis sintactico correcto. AST generado:\n')
@@ -85,6 +87,7 @@ def imprimir_tabla_simbolos(semantico):
 
 
 def analizar_semantica(arbol):
+    """Comprueba el significado del programa y enseña los nombres registrados."""
     print('\n=== FASE 3 - ANALISIS SEMANTICO (semantic/analizador.py) ===')
     semantico = AnalizadorSemantico()
     semantico.analizar(arbol)
@@ -98,6 +101,7 @@ def analizar_semantica(arbol):
 
 
 def generar_tac(arbol):
+    """Convierte el árbol en instrucciones intermedias y las muestra."""
     print('\n=== FASE 4 - CODIGO INTERMEDIO TAC (intermediate/tac.py) ===')
     tac = GeneradorTAC().generar(arbol)
     print(f"{'#':>3} | {'op':<10} | {'arg1':<12} | {'arg2':<8} | res")
@@ -108,6 +112,7 @@ def generar_tac(arbol):
 
 
 def ejecutar_vm(tac, limite_pasos):
+    """Ejecuta las instrucciones y presenta el estado final de la máquina."""
     print('\n=== FASE 5 - MAQUINA VIRTUAL (vm/maquina_virtual.py) ===')
     vm = MaquinaVirtual(tac)
     salidas = vm.ejecutar(max_pasos=limite_pasos)
@@ -117,6 +122,7 @@ def ejecutar_vm(tac, limite_pasos):
 
 
 def main():
+    """Lee las opciones, ejecuta las fases elegidas y comunica cualquier error."""
     argumentos = argparse.ArgumentParser(description='Compilador incremental completo')
     argumentos.add_argument('archivo', nargs='?', default='pruebas/01_basico_valido.txt')
     fases = argumentos.add_mutually_exclusive_group()

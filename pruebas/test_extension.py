@@ -15,14 +15,17 @@ from arbol_ast.nodos import (
 
 
 def analizar(codigo):
+    """Prepara el árbol para revisar las reglas de sintaxis de la extensión."""
     return Parser(Lexer(codigo).analizar()).parsear()
 
 
 def tipos(codigo):
+    """Devuelve las categorías encontradas para comparar el trabajo del lexer."""
     return [t.tipo for t in Lexer(codigo).analizar()]
 
 
 class TestLexerExtension(unittest.TestCase):
+    """Comprueba que el lexer reconozca las palabras y literales añadidos."""
     def test_tokens_del_catalogo(self):
         self.assertEqual(
             tipos('decimal cadena booleano sino entonces parar continuar '
@@ -47,6 +50,7 @@ class TestLexerExtension(unittest.TestCase):
 
 
 class TestParserExtension(unittest.TestCase):
+    """Revisa cómo las construcciones nuevas quedan representadas en el árbol."""
     def test_declaraciones_de_nuevos_tipos(self):
         ast = analizar('decimal pi = 3.14; cadena s = "hola"; booleano b = falso;')
         self.assertEqual(ast.sentencias[0].expr, Decimal(3.14))
@@ -111,6 +115,7 @@ class TestParserExtension(unittest.TestCase):
 
 
 class TestErroresExtension(unittest.TestCase):
+    """Confirma que las formas incompletas produzcan errores de sintaxis."""
     def test_sino_sin_si(self):
         with self.assertRaises(SyntaxError):
             analizar('sino { imprimir(1); }')
